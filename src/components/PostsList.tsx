@@ -5,14 +5,15 @@ type Props = {
   posts: Post[];
   selectedPosts: Post | null;
   setSelectedPosts: React.Dispatch<React.SetStateAction<Post | null>>;
-}
+};
 
 export const PostsList: React.FC<Props> = ({
-  posts, selectedPosts, setSelectedPosts
+  posts,
+  selectedPosts,
+  setSelectedPosts,
 }) => {
-
   const postSelect = (post: Post) => {
-    setSelectedPosts(selectedPosts => selectedPosts?.id === post?.id ? null: post);
+    setSelectedPosts(selposts => (selposts?.id === post?.id ? null : post));
   };
 
   return (
@@ -30,33 +31,30 @@ export const PostsList: React.FC<Props> = ({
         </thead>
 
         <tbody>
-          {posts.map(post =>
-            <tr
-              key={post.id}
-              data-cy="Post">
+          {posts.map(post => (
+            <tr key={post.id} data-cy="Post">
               <td data-cy="PostId">{post.id}</td>
 
-              <td data-cy="PostTitle">
-                {post.title}
-              </td>
+              <td data-cy="PostTitle">{post.title}</td>
 
               <td className="has-text-right is-vcentered">
                 <button
                   type="button"
                   data-cy="PostButton"
-                  className={`${selectedPosts?.id !== post.id
-                    ? `button is-link is-light` : `button is-link`}`}
+                  className={`${
+                    selectedPosts?.id !== post.id
+                      ? `button is-link is-light`
+                      : `button is-link`
+                  }`}
                   onClick={() => postSelect(post)}
                 >
-                  {selectedPosts?.id !== post.id ? (
-                    'Open'
-                  ) : 'Close'}
+                  {selectedPosts?.id !== post.id ? 'Open' : 'Close'}
                 </button>
               </td>
             </tr>
-          )}
+          ))}
         </tbody>
       </table>
-    </div >
+    </div>
   );
 };

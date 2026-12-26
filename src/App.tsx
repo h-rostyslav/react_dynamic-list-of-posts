@@ -15,35 +15,31 @@ import { client } from './utils/fetchClient';
 
 export const App = () => {
   const [users, setUsers] = useState<User[]>([]);
-  const [selectedUser, setSelectedUser] = useState<User | null>(null)
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [posts, setPosts] = useState<Post[]>([]);
   const [selectedPosts, setSelectedPosts] = useState<Post | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isError, setIsError] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
-
+  // const [errorMessage, setErrorMessage] = useState('');
 
   useEffect(() => {
-    client.get<User[]>(`/users/`)
-      .then(result => setUsers(result));
+    client.get<User[]>(`/users/`).then(result => setUsers(result));
   }, []);
 
   useEffect(() => {
     if (!selectedUser) {
       return;
     }
+
     setIsLoading(true);
     setIsError(false);
-    setErrorMessage('');
-    client.get<Post[]>(`/posts?userId=${selectedUser.id}`)
+    client
+      .get<Post[]>(`/posts?userId=${selectedUser.id}`)
       .then(result => setPosts(result))
       .catch(() => {
-        setIsError(true)
-        setErrorMessage('Something went wrong!')
+        setIsError(true);
       })
-      .finally(() =>
-        setIsLoading(false)
-      )
+      .finally(() => setIsLoading(false));
   }, [selectedUser]);
 
   return (
@@ -52,11 +48,11 @@ export const App = () => {
         <div className="tile is-ancestor">
           <div className="tile is-parent">
             <div className="tile is-child box is-success">
-              <div className="block" data-cy="MainContent">
+              <div className="block">
                 <UserSelector
                   users={users}
                   selectedUser={selectedUser}
-                  setSelectedUser={(user) => {
+                  setSelectedUser={user => {
                     setSelectedUser(user);
                     setIsLoading(true);
                     setSelectedPosts(null);
@@ -64,34 +60,36 @@ export const App = () => {
                 />
               </div>
 
-              <div className="block" data-cy="Loader">
+              <div className="block" data-cy="MainContent">
                 {!selectedUser ? (
                   <p data-cy="NoSelectedUser">No user selected</p>
-                ) :
+                ) : (
                   <>
-                    {
-                      isLoading ? (
-                        <Loader />
-                      ) :
-                        isError ? (
-                          <div
-                            className="notification is-danger"
-                            data-cy="PostsLoadingError"
-                          >
-                            Something went wrong!
-                          </div>
-                        ) : (posts.length > 0) ? (
-                          <PostsList
-                            posts={posts}
-                            selectedPosts={selectedPosts}
-                            setSelectedPosts={setSelectedPosts}
-                          />) :
-                          <div className="notification is-warning" data-cy="NoPostsYet">
-                            No posts yet
-                          </div>
-                    }
+                    {isLoading ? (
+                      <Loader />
+                    ) : isError ? (
+                      <div
+                        className="notification is-danger"
+                        data-cy="PostsLoadingError"
+                      >
+                        Something went wrong!
+                      </div>
+                    ) : posts.length > 0 ? (
+                      <PostsList
+                        posts={posts}
+                        selectedPosts={selectedPosts}
+                        setSelectedPosts={setSelectedPosts}
+                      />
+                    ) : (
+                      <div
+                        className="notification is-warning"
+                        data-cy="NoPostsYet"
+                      >
+                        No posts yet
+                      </div>
+                    )}
                   </>
-                }
+                )}
               </div>
             </div>
           </div>
@@ -107,16 +105,18 @@ export const App = () => {
             )}
           >
             <div className="tile is-child box is-success ">
-              <PostDetails
-                selectedPosts={selectedPosts}
-                isError={isError}
-                setIsError={setIsError}
-                setErrorMessage={setErrorMessage}
-              />
+              {selectedPosts && (
+                <PostDetails
+                  key={selectedPosts.id}
+                  selectedPosts={selectedPosts}
+                  isError={isError}
+                  setIsError={setIsError}
+                />
+              )}
             </div>
           </div>
         </div>
       </div>
-    </main >
+    </main>
   );
 };
