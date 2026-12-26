@@ -3,17 +3,17 @@ import { Post } from '../types/Post';
 
 type Props = {
   posts: Post[];
-  selectedPosts: Post | null;
-  setSelectedPosts: React.Dispatch<React.SetStateAction<Post | null>>;
+  selectedPost: Post | null;
+  onSelectPost: (post: Post) => void;
 };
 
 export const PostsList: React.FC<Props> = ({
   posts,
-  selectedPosts,
-  setSelectedPosts,
+  selectedPost,
+  onSelectPost,
 }) => {
   const postSelect = (post: Post) => {
-    setSelectedPosts(selposts => (selposts?.id === post?.id ? null : post));
+    onSelectPost(post);
   };
 
   return (
@@ -41,14 +41,13 @@ export const PostsList: React.FC<Props> = ({
                 <button
                   type="button"
                   data-cy="PostButton"
-                  className={`${
-                    selectedPosts?.id !== post.id
-                      ? `button is-link is-light`
-                      : `button is-link`
-                  }`}
+                  className={`${selectedPost?.id !== post.id
+                    ? `button is-link is-light`
+                    : `button is-link`
+                    }`}
                   onClick={() => postSelect(post)}
                 >
-                  {selectedPosts?.id !== post.id ? 'Open' : 'Close'}
+                  {selectedPost?.id !== post.id ? 'Open' : 'Close'}
                 </button>
               </td>
             </tr>

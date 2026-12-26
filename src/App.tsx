@@ -17,10 +17,9 @@ export const App = () => {
   const [users, setUsers] = useState<User[]>([]);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [posts, setPosts] = useState<Post[]>([]);
-  const [selectedPosts, setSelectedPosts] = useState<Post | null>(null);
+  const [selectedPost, setSelectedPost] = useState<Post | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isError, setIsError] = useState(false);
-  // const [errorMessage, setErrorMessage] = useState('');
 
   useEffect(() => {
     client.get<User[]>(`/users/`).then(result => setUsers(result));
@@ -42,6 +41,16 @@ export const App = () => {
       .finally(() => setIsLoading(false));
   }, [selectedUser]);
 
+  const handlePostSelect = (post: Post | null) => {
+    if (!post) {
+      setSelectedPost(null);
+      return;
+    }
+
+    const nextPost = selectedPost?.id === post.id ? null : post;
+    setSelectedPost(nextPost);
+  };
+
   return (
     <main className="section">
       <div className="container">
@@ -55,7 +64,7 @@ export const App = () => {
                   setSelectedUser={user => {
                     setSelectedUser(user);
                     setIsLoading(true);
-                    setSelectedPosts(null);
+                    setSelectedPost(null);
                   }}
                 />
               </div>
@@ -77,8 +86,8 @@ export const App = () => {
                     ) : posts.length > 0 ? (
                       <PostsList
                         posts={posts}
-                        selectedPosts={selectedPosts}
-                        setSelectedPosts={setSelectedPosts}
+                        selectedPost={selectedPost}
+                        onSelectPost={handlePostSelect}
                       />
                     ) : (
                       <div
@@ -101,16 +110,14 @@ export const App = () => {
               'is-parent',
               'is-8-desktop',
               'Sidebar',
-              `${selectedPosts ? `Sidebar--open` : ``}`,
+              `${selectedPost ? `Sidebar--open` : ``}`,
             )}
           >
             <div className="tile is-child box is-success ">
-              {selectedPosts && (
+              {selectedPost && (
                 <PostDetails
-                  key={selectedPosts.id}
-                  selectedPosts={selectedPosts}
-                  isError={isError}
-                  setIsError={setIsError}
+                  key={selectedPost.id}
+                  selectedPost={selectedPost}
                 />
               )}
             </div>

@@ -6,19 +6,17 @@ import { Comment } from '../types/Comment';
 import { client } from '../utils/fetchClient';
 
 type Props = {
-  selectedPosts: Post | null;
-  isError: boolean;
-  setIsError: (setIsError: boolean) => void;
+  selectedPost: Post | null;
 };
 
 export const PostDetails: React.FC<Props> = ({
-  selectedPosts,
-  isError,
-  setIsError,
+  selectedPost,
 }) => {
   const [comments, setComments] = useState<Comment[]>([]);
   const [postIsLoad, setPostIsLoad] = useState(false);
   const [isFormVisible, setIsFormVisible] = useState(false);
+  const [commentsError, setCommentsError] = useState(false);
+
 
   const handleShowsForm = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
@@ -35,38 +33,38 @@ export const PostDetails: React.FC<Props> = ({
 
     client.delete(`/comments/${commentId}`).catch(() => {
       setComments(previousComments);
-      setIsError(true);
+      setCommentsError(true);
     });
   };
 
   useEffect(() => {
-    if (!selectedPosts?.id) {
+    if (!selectedPost?.id) {
       return;
     }
 
-    setIsError(false);
+    setCommentsError(false);
     setPostIsLoad(true);
     setComments([]);
     client
-      .get<Comment[]>(`/comments?postId=${selectedPosts?.id}`)
+      .get<Comment[]>(`/comments?postId=${selectedPost?.id}`)
       .then(result => setComments(result))
       .catch(() => {
-        setIsError(true);
+        setCommentsError(true);
       })
       .finally(() => {
         setPostIsLoad(false);
       });
-  }, [selectedPosts?.id, setIsError]);
+  }, [selectedPost?.id, setCommentsError]);
 
   return (
     <div className="content" data-cy="PostDetails">
       <div className="block">
-        {selectedPosts && (
+        {selectedPost && (
           <>
             <h2 data-cy="PostTitle">
-              #{selectedPosts.id}: {selectedPosts.title}
+              #{selectedPost.id}: {selectedPost.title}
             </h2>
-            <p data-cy="PostBody">{selectedPosts.body}</p>
+            <p data-cy="PostBody">{selectedPost.body}</p>
           </>
         )}
       </div>
@@ -74,7 +72,7 @@ export const PostDetails: React.FC<Props> = ({
       <div className="block">
         {postIsLoad ? (
           <Loader />
-        ) : isError ? (
+        ) : commentsError ? (
           <div className="notification is-danger" data-cy="CommentsError">
             Something went wrong
           </div>
@@ -86,7 +84,7 @@ export const PostDetails: React.FC<Props> = ({
           <p className="title is-4">Comments:</p>
         )}
 
-        {!postIsLoad && !isError && (
+        {!postIsLoad && !commentsError && (
           <>
             {comments.map(com => (
               <article
@@ -117,11 +115,11 @@ export const PostDetails: React.FC<Props> = ({
 
             {isFormVisible ? (
               <NewCommentForm
-                postId={selectedPosts?.id}
+                postId={selectedPost?.id}
                 onCommentCreated={comms =>
                   setComments(prevComment => [...prevComment, comms])
                 }
-                setIsError={setIsError}
+                setIsError={setCommentsError}
               />
             ) : (
               <button

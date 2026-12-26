@@ -20,7 +20,11 @@ export const NewCommentForm: React.FC<Props> = ({
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [hasSubmit, setHasSubmit] = useState(false);
+  const [errors, setErrors] = useState({
+    name: false,
+    email: false,
+    body: false,
+  })
 
   const handleClear = (event: React.MouseEvent) => {
     event.preventDefault();
@@ -29,7 +33,13 @@ export const NewCommentForm: React.FC<Props> = ({
       email: '',
       body: '',
     });
-    setHasSubmit(false);
+    setErrors({
+      name: false,
+      email: false,
+      body: false,
+    });
+
+    setIsError(false);
   };
 
   const handleChange = (
@@ -39,21 +49,33 @@ export const NewCommentForm: React.FC<Props> = ({
     const { name, value } = event.currentTarget;
 
     setValues(previous => ({ ...previous, [name]: value }));
+    setErrors(prev => ({ ...prev, [name]: false }));
   };
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    setHasSubmit(true);
 
-    if (!values.body || !values.email || !values.name) {
+    const trimmedName = values.name.trim();
+    const trimmedBody = values.body.trim();
+    const trimmedEmail = values.email.trim();
+
+    const nextErrors = {
+      name: !trimmedName,
+      email: !trimmedEmail,
+      body: !trimmedBody,
+    }
+
+    setErrors(nextErrors);
+
+    if (nextErrors.body || nextErrors.email || nextErrors.name) {
       return;
     }
 
     setIsSubmitting(true);
     const newComment = {
-      name: values.name,
-      email: values.email,
-      body: values.body,
+      name: trimmedName,
+      email: trimmedEmail,
+      body: trimmedBody,
       postId: postId,
     };
 
@@ -68,7 +90,6 @@ export const NewCommentForm: React.FC<Props> = ({
       })
       .finally(() => {
         setIsSubmitting(false);
-        setHasSubmit(false);
       });
   };
 
@@ -87,14 +108,14 @@ export const NewCommentForm: React.FC<Props> = ({
             name="name"
             id="comment-author-name"
             placeholder="Name Surname"
-            className={`${hasSubmit && !values.name ? `input is-danger` : 'input'}`}
+            className={`${errors.name ? `input is-danger` : 'input'}`}
           />
 
           <span className="icon is-small is-left">
             <i className="fas fa-user" />
           </span>
 
-          {hasSubmit && !values.name && (
+          {errors.name && (
             <span
               className="icon is-small is-right has-text-danger"
               data-cy="ErrorIcon"
@@ -104,7 +125,7 @@ export const NewCommentForm: React.FC<Props> = ({
           )}
         </div>
 
-        {hasSubmit && !values.name && (
+        {errors.name && (
           <p className="help is-danger" data-cy="ErrorMessage">
             Name is required
           </p>
@@ -124,14 +145,14 @@ export const NewCommentForm: React.FC<Props> = ({
             name="email"
             id="comment-author-email"
             placeholder="email@test.com"
-            className={`${hasSubmit && !values.email ? `input is-danger` : 'input'}`}
+            className={`${errors.email ? `input is-danger` : 'input'}`}
           />
 
           <span className="icon is-small is-left">
             <i className="fas fa-envelope" />
           </span>
 
-          {hasSubmit && !values.email && (
+          {errors.email && (
             <span
               className="icon is-small is-right has-text-danger"
               data-cy="ErrorIcon"
@@ -141,7 +162,7 @@ export const NewCommentForm: React.FC<Props> = ({
           )}
         </div>
 
-        {hasSubmit && !values.email && (
+        {errors.email && (
           <p className="help is-danger" data-cy="ErrorMessage">
             Email is required
           </p>
@@ -160,11 +181,11 @@ export const NewCommentForm: React.FC<Props> = ({
             id="comment-body"
             name="body"
             placeholder="Type comment here"
-            className={`${hasSubmit && !values.body ? `textarea is-danger` : 'textarea'}`}
+            className={`${errors.body ? `textarea is-danger` : 'textarea'}`}
           />
         </div>
 
-        {hasSubmit && !values.body && (
+        {errors.body && (
           <p className="help is-danger" data-cy="ErrorMessage">
             Enter some text
           </p>
@@ -176,8 +197,6 @@ export const NewCommentForm: React.FC<Props> = ({
           <button
             type="submit"
             className={`${isSubmitting ? `button is-link is-loading` : `button is-link`}`}
-            //
-            onClick={handleSubmit}
           >
             Add
           </button>
