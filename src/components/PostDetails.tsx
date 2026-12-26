@@ -56,7 +56,7 @@ export const PostDetails: React.FC<Props> = ({
       .finally(() => {
         setPostIsLoad(false);
       });
-  }, [selectedPosts?.id]);
+  }, [selectedPosts?.id, setIsError]);
 
   return (
     <div className="content" data-cy="PostDetails">
